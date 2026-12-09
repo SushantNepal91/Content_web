@@ -15,52 +15,42 @@ interface Props {
 async function getCategoryData(slug: string): Promise<{ category: ICategory; articles: IArticle[]; total: number } | null> {
   try {
     await connectDB();
+
+    // Type mapping for list pages
+    const typeMap: Record<string, string> = {
+      hotels: 'hotel',
+      restaurants: 'restaurant',
+      cafes: 'cafe',
+      'food-and-drinks': 'food',
+      'food-drink': 'food',
+      stories: 'story',
+      story: 'story',
+      destinations: 'travel',
+    };
+    const articleType = typeMap[slug] || slug.replace(/s$/i, '');
+
     const category = await Category.findOne({ slug, isActive: true }).lean();
-
-    // If no Category document exists for this slug, fall back to querying by article `type`.
-    if (!category) {
-      // map common plural route slugs to article types
-      const map: Record<string, string> = {
-        hotels: 'hotel',
-        restaurants: 'restaurant',
-        cafes: 'cafe',
-        'food-and-drinks': 'food',
-        'food-drink': 'food',
-        stories: 'story',
-        story: 'story',
-        destinations: 'travel',
-      };
-      const articleType = map[slug] || slug.replace(/s$/i, '');
-
-      const page = 1;
-      const limit = 12;
-      const skip = (page - 1) * limit;
-
-      const [articles, total] = await Promise.all([
-        Article.find({ type: articleType, status: 'published' })
-          .sort({ publishedAt: -1 })
-          .skip(skip)
-          .limit(limit)
-          .populate('author', 'name avatar')
-          .populate('category', 'name slug color')
-          .select('-content -revisions -seo')
-          .lean(),
-        Article.countDocuments({ type: articleType, status: 'published' }),
-      ]);
-
-      return {
-        category: { _id: '', name: (slug || articleType).replace(/-/g, ' '), slug: slug } as unknown as ICategory,
-        articles: articles as unknown as IArticle[],
-        total,
-      };
-    }
 
     const page = 1;
     const limit = 12;
     const skip = (page - 1) * limit;
 
+    // Build query: match by type OR by category ID (whichever applies).
+    // This way an article shows up whether the editor used the type field,
+    // the category field, or both.
+    let articleQuery: Record<string, unknown>;
+    if (category) {
+      const catId = (category as unknown as { _id: unknown })._id;
+      articleQuery = {
+        status: 'published',
+        $or: [{ type: articleType }, { category: catId }],
+      };
+    } else {
+      articleQuery = { type: articleType, status: 'published' };
+    }
+
     const [articles, total] = await Promise.all([
-      Article.find({ category: (category as unknown as { _id: string })._id, status: 'published' })
+      Article.find(articleQuery)
         .sort({ publishedAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -68,17 +58,21 @@ async function getCategoryData(slug: string): Promise<{ category: ICategory; art
         .populate('category', 'name slug color')
         .select('-content -revisions -seo')
         .lean(),
-      Article.countDocuments({ category: (category as unknown as { _id: string })._id, status: 'published' }),
+      Article.countDocuments(articleQuery),
     ]);
 
+    const categoryMeta = category as unknown as ICategory ?? {
+      _id: '',
+      name: (slug || articleType).replace(/-/g, ' '),
+      slug,
+    };
+
     return {
-      category: category as unknown as ICategory,
+      category: categoryMeta,
       articles: articles as unknown as IArticle[],
       total,
     };
   } catch (e) {
-    // If DB is unavailable (dev environment without MONGO), render a safe
-    // fallback so category routes still show a page instead of a 404.
     return {
       category: { _id: '', name: slug.replace(/-/g, ' '), slug } as unknown as ICategory,
       articles: [],

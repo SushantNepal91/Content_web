@@ -115,6 +115,28 @@ export default function ArticleEditor({ initialData }: Props) {
     });
   }, []);
 
+  // When the article type changes, auto-select the matching category if one exists
+  // and no category has been manually chosen yet (or for new articles).
+  const typeToSlug: Record<string, string> = {
+    cafe: 'cafes',
+    hotel: 'hotels',
+    restaurant: 'restaurants',
+    food: 'food-and-drinks',
+    travel: 'destinations',
+    story: 'stories',
+    editorial: 'stories',
+  };
+  useEffect(() => {
+    if (!categories.length) return;
+    const targetSlug = typeToSlug[type];
+    if (!targetSlug) return;
+    const matchingCat = categories.find((c) => c.slug === targetSlug);
+    if (matchingCat && !categoryId) {
+      setCategoryId(matchingCat._id);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [type, categories]);
+
   // Auto-save every 30 seconds
   const autoSaveRef = useRef<NodeJS.Timeout>();
   useEffect(() => {

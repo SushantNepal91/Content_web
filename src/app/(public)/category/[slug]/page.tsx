@@ -16,32 +16,32 @@ async function getCategoryData(slug: string): Promise<{ category: ICategory; art
   try {
     await connectDB();
 
-    const category = await Category.findOne({ slug, isActive: true }).lean();
+    const typeMap: Record<string, string> = {
+      hotels: 'hotel', hotel: 'hotel', restaurants: 'restaurant', restaurant: 'restaurant',
+      cafes: 'cafe', cafe: 'cafe', 'food-and-drinks': 'food', 'food-drink': 'food',
+      stories: 'story', story: 'story', destinations: 'travel', travel: 'travel',
+    };
+    const articleType = typeMap[slug] || slug.replace(/s$/, '');
 
-    if (!category) {
-      const typeMap: Record<string, string> = {
-        hotels: 'hotel', hotel: 'hotel', restaurants: 'restaurant', restaurant: 'restaurant',
-        cafes: 'cafe', cafe: 'cafe', 'food-and-drinks': 'food', 'food-drink': 'food',
-        stories: 'story', story: 'story', destinations: 'travel', travel: 'travel',
-      };
-      const articleType = typeMap[slug] || slug.replace(/s$/, '');
-      const articles = await Article.find({ type: articleType, status: 'published' })
-        .sort({ publishedAt: -1 }).limit(12)
-        .populate('author', 'name avatar').populate('category', 'name slug color')
-        .select('-content -revisions -seo').lean();
-      const total = await Article.countDocuments({ type: articleType, status: 'published' });
-      return {
-        category: { _id: '', name: slug.replace(/-/g, ' '), slug } as unknown as ICategory,
-        articles: articles as unknown as IArticle[], total,
-      };
-    }
+    const category = await Category.findOne({ slug, isActive: true }).lean();
 
     const page = 1;
     const limit = 12;
     const skip = (page - 1) * limit;
 
+    let articleQuery: Record<string, unknown>;
+    if (category) {
+      const catId = (category as unknown as { _id: unknown })._id;
+      articleQuery = {
+        status: 'published',
+        $or: [{ type: articleType }, { category: catId }],
+      };
+    } else {
+      articleQuery = { type: articleType, status: 'published' };
+    }
+
     const [articles, total] = await Promise.all([
-      Article.find({ category: (category as unknown as { _id: string })._id, status: 'published' })
+      Article.find(articleQuery)
         .sort({ publishedAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -49,11 +49,17 @@ async function getCategoryData(slug: string): Promise<{ category: ICategory; art
         .populate('category', 'name slug color')
         .select('-content -revisions -seo')
         .lean(),
-      Article.countDocuments({ category: (category as unknown as { _id: string })._id, status: 'published' }),
+      Article.countDocuments(articleQuery),
     ]);
 
+    const categoryMeta = category as unknown as ICategory ?? {
+      _id: '',
+      name: slug.replace(/-/g, ' '),
+      slug,
+    };
+
     return {
-      category: category as unknown as ICategory,
+      category: categoryMeta,
       articles: articles as unknown as IArticle[],
       total,
     };
