@@ -148,7 +148,16 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
 
     if (title) {
       setData.title = title;
-      if (title !== article.title && article.status !== 'published') {
+      // Only regenerate the slug when the title actually changed AND
+      // the article has never been published (draft/in_review/etc.).
+      // Never touch the slug when publishing — that would corrupt the URL.
+      const isBeingPublished = status === 'published';
+      const wasAlreadyPublished = article.status === 'published';
+      if (
+        title !== article.title &&
+        !isBeingPublished &&
+        !wasAlreadyPublished
+      ) {
         const baseSlug = generateSlug(title);
         setData.slug = await ensureUniqueSlug(baseSlug, Article, articleId);
       }
@@ -273,7 +282,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     const articleId = (article._id as unknown as { toString(): string }).toString();
     await Article.findByIdAndDelete(articleId);
 
-    const catId = (article.category as unknown as { toString(): string })?.toString();
+    const categoryObj = article.category as unknown as { _id?: string; slug?: string } | string;
+    const catId = typeof categoryObj === 'object' ? categoryObj._id : categoryObj;
     await Category.findByIdAndUpdate(catId, { $inc: { articleCount: -1 } });
     if (article.tags?.length) {
       await Tag.updateMany({ _id: { $in: article.tags } }, { $inc: { articleCount: -1 } });

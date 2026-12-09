@@ -1,10 +1,5 @@
 import { revalidatePath } from 'next/cache';
 
-/**
- * Type-to-list-page mapping.
- * When an article of a given type is created/updated/deleted,
- * we purge the corresponding list page on Vercel's CDN.
- */
 const TYPE_PATHS: Record<string, string> = {
   cafe: '/cafes',
   hotel: '/hotels',
@@ -17,10 +12,7 @@ const TYPE_PATHS: Record<string, string> = {
 
 /**
  * Purge all pages that could be affected by an article change.
- *
- * @param articleSlug  The article's slug (used for the detail page URL)
- * @param categorySlug The category's slug (used for the /<category>/<slug> URL)
- * @param articleType  The article's type field (used to pick the list page)
+ * Called after create, update (including publish), and delete.
  */
 export async function revalidateArticlePages(
   articleSlug: string,
@@ -28,19 +20,23 @@ export async function revalidateArticlePages(
   articleType: string
 ) {
   // Home page
-  revalidatePath('/');
+  revalidatePath('/', 'page');
 
-  // Article detail page
-  revalidatePath(`/${categorySlug}/${articleSlug}`);
+  // Article detail page — both the page itself and its layout
+  revalidatePath(`/${categorySlug}/${articleSlug}`, 'page');
+  revalidatePath(`/${categorySlug}/${articleSlug}`, 'layout');
 
   // Category list page (e.g. /cafes, /hotels)
   const listPath = TYPE_PATHS[articleType];
-  if (listPath) revalidatePath(listPath);
+  if (listPath) {
+    revalidatePath(listPath, 'page');
+    revalidatePath(listPath, 'layout');
+  }
 
   // /category/<slug> alternate route
-  revalidatePath(`/category/${categorySlug}`);
+  revalidatePath(`/category/${categorySlug}`, 'page');
 
   // Browse / search pages
-  revalidatePath('/browse-stories');
-  revalidatePath('/search');
+  revalidatePath('/browse-stories', 'page');
+  revalidatePath('/search', 'page');
 }
