@@ -1,0 +1,264 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+
+@layer base {
+  :root {
+    --font-playfair: 'Playfair Display', serif;
+    --font-cormorant: 'Cormorant Garamond', serif;
+    --font-inter: 'Inter', sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-ivory text-charcoal font-sans;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Typography baseline */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif text-charcoal;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  p {
+    @apply text-charcoal-light leading-relaxed;
+  }
+
+  a {
+    @apply transition-colors duration-200;
+  }
+
+  img {
+    @apply max-w-full h-auto;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-ivory;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-stone-mid rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-stone-dark;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-gold/20 text-charcoal;
+  }
+}
+
+@layer components {
+  /* Article prose styles */
+  .prose-editorial {
+    @apply max-w-reading mx-auto;
+  }
+
+  .prose-editorial p {
+    @apply text-lg leading-[1.85] text-charcoal-light mb-6 font-sans;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+  }
+
+  .prose-editorial h2 {
+    @apply text-3xl font-serif font-semibold text-charcoal mt-12 mb-4;
+    letter-spacing: -0.01em;
+  }
+
+  .prose-editorial h3 {
+    @apply text-2xl font-serif font-medium text-charcoal mt-8 mb-3;
+  }
+
+  .prose-editorial blockquote {
+    @apply border-l-2 border-gold pl-6 my-8;
+  }
+
+  .prose-editorial blockquote p {
+    @apply text-xl font-serif italic text-charcoal font-normal;
+  }
+
+  .prose-editorial ul, .prose-editorial ol {
+    @apply mb-6 pl-6;
+  }
+
+  .prose-editorial li {
+    @apply text-lg text-charcoal-light mb-2 leading-relaxed;
+  }
+
+  .prose-editorial a {
+    @apply text-charcoal underline decoration-gold/50 hover:decoration-gold;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    @apply text-2xl md:text-3xl font-display font-light italic text-charcoal leading-relaxed;
+    letter-spacing: -0.01em;
+  }
+
+  /* Category badge */
+  .category-badge {
+    @apply inline-flex items-center text-xs font-sans font-semibold uppercase tracking-widest text-gold;
+  }
+
+  /* Button styles */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-charcoal text-ivory text-sm font-sans font-medium tracking-wide transition-all duration-300 hover:bg-charcoal-soft;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 border border-charcoal text-charcoal text-sm font-sans font-medium tracking-wide transition-all duration-300 hover:bg-charcoal hover:text-ivory;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-4 py-2 text-charcoal-light text-sm font-sans transition-colors duration-200 hover:text-charcoal;
+  }
+
+  /* Card hover effect */
+  .card-hover {
+    @apply transition-all duration-500 ease-editorial;
+  }
+
+  .card-hover:hover .card-image img {
+    @apply scale-105;
+  }
+
+  /* Image reveal animation */
+  .image-container {
+    @apply overflow-hidden;
+  }
+
+  .image-container img {
+    @apply transition-transform duration-700 ease-editorial;
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply bg-shimmer-gradient bg-[length:200%_100%] animate-shimmer;
+  }
+
+  /* Admin layout */
+  .admin-sidebar {
+    @apply fixed left-0 top-0 h-full w-64 bg-charcoal text-ivory flex flex-col z-40;
+  }
+
+  /* Editor styles */
+  .tiptap {
+    @apply outline-none;
+  }
+
+  .tiptap p.is-editor-empty:first-child::before {
+    @apply text-stone-mid pointer-events-none float-left h-0;
+    content: attr(data-placeholder);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-blur {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  .clip-path-editorial {
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Instagram embed responsive */
+.instagram-embed-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.instagram-embed-container iframe,
+.instagram-embed-container blockquote {
+  max-width: 100% !important;
+}
+
+/* Tiptap editor */
+.ProseMirror {
+  min-height: 200px;
+  outline: none;
+}
+
+.ProseMirror > * + * {
+  margin-top: 0.75em;
+}
+
+.ProseMirror ul, .ProseMirror ol {
+  padding: 0 1rem;
+}
+
+.ProseMirror h1, .ProseMirror h2, .ProseMirror h3,
+.ProseMirror h4, .ProseMirror h5, .ProseMirror h6 {
+  line-height: 1.1;
+  font-family: var(--font-playfair);
+}
+
+.ProseMirror a {
+  color: #C9A84C;
+  cursor: pointer;
+}
+
+.ProseMirror a:hover {
+  text-decoration: underline;
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.ProseMirror blockquote {
+  border-left: 2px solid #C9A84C;
+  padding-left: 1.5rem;
+  margin: 1.5rem 0;
+  font-style: italic;
+}
+
+.ProseMirror .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #B5A898;
+  pointer-events: none;
+  height: 0;
+}
