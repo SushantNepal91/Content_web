@@ -4,6 +4,9 @@ import { format } from 'date-fns';
 import { Clock, MapPin, Globe, Star, Calendar, ExternalLink } from 'lucide-react';
 import { connectDB } from '@/lib/db/mongoose';
 import Article from '@/models/Article';
+import '@/models/User';
+import '@/models/Category';
+import '@/models/Tag';
 import { IArticle, ContentBlock } from '@/types';
 import ArticleCard from '@/components/public/ArticleCard';
 import ShareButtons from '@/components/public/ShareButtons';
@@ -33,13 +36,14 @@ export async function getArticleBySlug(slug: string): Promise<IArticle | null> {
       })
       .lean();
     return article as unknown as IArticle;
-  } catch {
+  } catch (e) {
+    console.error('[getArticleBySlug] error for slug:', slug, e);
     return null;
   }
 }
 
-export default async function ArticleDetailPage({ slug, categoryParam }: { slug: string; categoryParam: string }) {
-  const article = await getArticleBySlug(slug);
+export default async function ArticleDetailPage({ article: preloaded, slug, categoryParam }: { article?: IArticle; slug: string; categoryParam: string }) {
+  const article = preloaded ?? await getArticleBySlug(slug);
   if (!article) notFound();
 
   const category = typeof article.category === 'object' ? article.category : null;

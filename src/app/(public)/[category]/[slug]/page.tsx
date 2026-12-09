@@ -1,5 +1,7 @@
+import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import ArticleDetailPage, { getArticleBySlug } from '@/components/public/ArticleDetailPage';
+import { getArticleBySlug } from '@/components/public/ArticleDetailPage';
+import ArticleDetailPage from '@/components/public/ArticleDetailPage';
 
 interface Props { params: { category: string; slug: string } }
 
@@ -14,12 +16,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: seo?.ogTitle || article.title,
       description: seo?.ogDescription || article.excerpt,
       type: 'article',
-      images: seo?.ogImage || article.featuredImage ? [{ url: (seo?.ogImage || article.featuredImage)! }] : undefined,
+      images: (seo?.ogImage || article.featuredImage) ? [{ url: (seo?.ogImage || article.featuredImage)! }] : undefined,
     },
-    alternates: { canonical: seo?.canonicalUrl || `/${params.category}/${params.slug}` },
+    alternates: { canonical: `/${params.category}/${params.slug}` },
   };
 }
 
 export default async function Page({ params }: Props) {
-  return <ArticleDetailPage slug={params.slug} categoryParam={params.category} />;
+  const article = await getArticleBySlug(params.slug);
+  if (!article) notFound();
+  const catSlug = typeof article.category === 'object' ? article.category.slug : params.category;
+  return <ArticleDetailPage article={article} slug={params.slug} categoryParam={catSlug} />;
 }
