@@ -10,6 +10,8 @@ const playfair = Playfair_Display({
   display: 'swap',
   weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
+  preload: false,
+  adjustFontFallback: false,
 });
 
 const cormorant = Cormorant_Garamond({
@@ -18,6 +20,8 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
   weight: ['300', '400', '500', '600'],
   style: ['normal', 'italic'],
+  preload: false,
+  adjustFontFallback: false,
 });
 
 const inter = Inter({
@@ -25,6 +29,8 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
   weight: ['300', '400', '500', '600'],
+  preload: false,
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
