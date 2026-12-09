@@ -1,5 +1,5 @@
 import { connectDB } from '@/lib/db/mongoose';
-import Article from '@/models/Article';
+import Article, { IArticleDocument } from '@/models/Article';
 import { parseLatLngFromGoogleMapsLink } from '@/utils/geo';
 import { getPlaceDetailsByCoords } from '@/lib/places/nominatim';
 
@@ -19,24 +19,30 @@ async function runWorker() {
     if (!id) continue;
     try {
       await connectDB();
-      const article = await Article.findById(id).lean() as import('@/models/Article').IArticleDocument | null;
+
+      // Cast explicitly — .lean() with no generic returns a union type that
+      // TypeScript cannot narrow, so we assert the shape we know it has.
+      const article = (await Article.findById(id).lean()) as IArticleDocument | null;
       if (!article) continue;
 
-      // Prefer googleMapsLink (content -> hotelDetails -> restaurantDetails)
       let lat: number | undefined;
       let lng: number | undefined;
 
-      if (Array.isArray(article.content)) {
-        for (const block of article.content as Record<string, any>[]) {
-          if (block?.infoData?.googleMapsLink) {
-            const coords = parseLatLngFromGoogleMapsLink(block.infoData.googleMapsLink as string);
+      // Check content blocks for infoData googleMapsLink
+      const content = article.content as unknown as Record<string, unknown>[];
+      if (Array.isArray(content)) {
+        for (const block of content) {
+          const infoData = block?.infoData as Record<string, unknown> | undefined;
+          if (infoData?.googleMapsLink) {
+            const coords = parseLatLngFromGoogleMapsLink(infoData.googleMapsLink as string);
             if (coords) { lat = coords.lat; lng = coords.lng; break; }
           }
         }
       }
 
-      const hotelDetails = article.hotelDetails as Record<string, any> | undefined;
-      const restaurantDetails = article.restaurantDetails as Record<string, any> | undefined;
+      // Fall back to hotelDetails / restaurantDetails
+      const hotelDetails = article.hotelDetails as Record<string, unknown> | undefined;
+      const restaurantDetails = article.restaurantDetails as Record<string, unknown> | undefined;
 
       if ((!lat || !lng) && hotelDetails?.googleMapsLink) {
         const coords = parseLatLngFromGoogleMapsLink(hotelDetails.googleMapsLink as string);
@@ -47,7 +53,7 @@ async function runWorker() {
         if (coords) { lat = coords.lat; lng = coords.lng; }
       }
 
-      // fallback to stored location
+      // Fall back to stored location coordinates
       if ((!lat || !lng) && article.location?.lat && article.location?.lng) {
         lat = article.location.lat;
         lng = article.location.lng;
@@ -56,25 +62,25 @@ async function runWorker() {
       if (lat && lng) {
         try {
           const details = await getPlaceDetailsByCoords(lat, lng);
-          await Article.findByIdAndUpdate(id, { $set: { placeDetails: details, 'location.lat': lat, 'location.lng': lng } });
+          await Article.findByIdAndUpdate(id, {
+            $set: { placeDetails: details, 'location.lat': lat, 'location.lng': lng },
+          });
         } catch (e) {
           console.error('Queue: failed to fetch place details', e);
         }
       } else {
-        // remove stale placeDetails
         await Article.findByIdAndUpdate(id, { $unset: { placeDetails: '' } });
       }
-
     } catch (e) {
       console.error('Queue worker error', e);
     }
-    // polite delay to avoid hammering nominatim
-    await new Promise((r) => setTimeout(r, 500));
+
+    // Polite delay — Nominatim usage policy requires max 1 req/sec
+    await new Promise((r) => setTimeout(r, 1000));
   }
   running = false;
 }
 
-// Start the worker if module is loaded and queue has items (handles hot reload)
 if (queue.length > 0 && !running) runWorker();
 
 export default {};
