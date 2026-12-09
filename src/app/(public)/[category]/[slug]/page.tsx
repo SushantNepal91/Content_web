@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/${params.category}/${params.slug}` },
   };
 }
-
+/*dsdffagsjhkdljsakghj*/
 export default async function Page({ params }: Props) {
   const article = await getArticleBySlug(params.slug);
   if (!article) notFound();
