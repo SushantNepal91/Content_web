@@ -16,7 +16,7 @@ async function getCategoryData(slug: string): Promise<{ category: ICategory; art
   try {
     await connectDB();
 
-    let category = await Category.findOne({ slug, isActive: true }).lean();
+    const category = await Category.findOne({ slug, isActive: true }).lean();
 
     if (!category) {
       const typeMap: Record<string, string> = {

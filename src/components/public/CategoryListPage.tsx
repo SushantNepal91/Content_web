@@ -15,7 +15,7 @@ interface Props {
 async function getCategoryData(slug: string): Promise<{ category: ICategory; articles: IArticle[]; total: number } | null> {
   try {
     await connectDB();
-    let category = await Category.findOne({ slug, isActive: true }).lean();
+    const category = await Category.findOne({ slug, isActive: true }).lean();
 
     // If no Category document exists for this slug, fall back to querying by article `type`.
     if (!category) {

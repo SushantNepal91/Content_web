@@ -19,7 +19,7 @@ async function runWorker() {
     if (!id) continue;
     try {
       await connectDB();
-      const article = await Article.findById(id).lean();
+      const article = await Article.findById(id).lean() as import('@/models/Article').IArticleDocument | null;
       if (!article) continue;
 
       // Prefer googleMapsLink (content -> hotelDetails -> restaurantDetails)
@@ -27,7 +27,7 @@ async function runWorker() {
       let lng: number | undefined;
 
       if (Array.isArray(article.content)) {
-        for (const block of article.content) {
+        for (const block of article.content as Record<string, any>[]) {
           if (block?.infoData?.googleMapsLink) {
             const coords = parseLatLngFromGoogleMapsLink(block.infoData.googleMapsLink as string);
             if (coords) { lat = coords.lat; lng = coords.lng; break; }
@@ -35,19 +35,22 @@ async function runWorker() {
         }
       }
 
-      if ((!lat || !lng) && article.hotelDetails?.googleMapsLink) {
-        const coords = parseLatLngFromGoogleMapsLink(article.hotelDetails.googleMapsLink as string);
+      const hotelDetails = article.hotelDetails as Record<string, any> | undefined;
+      const restaurantDetails = article.restaurantDetails as Record<string, any> | undefined;
+
+      if ((!lat || !lng) && hotelDetails?.googleMapsLink) {
+        const coords = parseLatLngFromGoogleMapsLink(hotelDetails.googleMapsLink as string);
         if (coords) { lat = coords.lat; lng = coords.lng; }
       }
-      if ((!lat || !lng) && article.restaurantDetails?.googleMapsLink) {
-        const coords = parseLatLngFromGoogleMapsLink(article.restaurantDetails.googleMapsLink as string);
+      if ((!lat || !lng) && restaurantDetails?.googleMapsLink) {
+        const coords = parseLatLngFromGoogleMapsLink(restaurantDetails.googleMapsLink as string);
         if (coords) { lat = coords.lat; lng = coords.lng; }
       }
 
       // fallback to stored location
       if ((!lat || !lng) && article.location?.lat && article.location?.lng) {
-        lat = article.location.lat as number;
-        lng = article.location.lng as number;
+        lat = article.location.lat;
+        lng = article.location.lng;
       }
 
       if (lat && lng) {
