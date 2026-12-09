@@ -7,12 +7,10 @@ import { Search, Menu, X } from 'lucide-react';
 import { useAuth } from '@/components/shared/AuthProvider';
 
 const navItems = [
-  { label: 'Hotels',       href: '/category/hotels' },
-  { label: 'Restaurants',  href: '/category/restaurants' },
-  { label: 'Cafés',        href: '/category/cafes' },
-  { label: 'Food & Drink', href: '/category/food-drink' },
-  // { label: 'Stories',      href: '/category/stories' },
-  // { label: 'Destinations', href: '/category/destinations' },
+  { label: 'Hotels',       href: '/hotels' },
+  { label: 'Restaurants',  href: '/restaurants' },
+  { label: 'Cafés',        href: '/cafes' },
+  { label: 'Food & Drink', href: '/food-and-drinks' },
   { label: 'About',        href: '/about' },
 ];
 

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GalleryImage } from '@/types';
 import SmartImage from '@/components/shared/SmartImage';
-import Image from 'next/image';
 
 interface Props {
   images: GalleryImage[];
@@ -30,11 +29,10 @@ export default function ImageGallery({ images, style = 'grid' }: Props) {
             onClick={() => openLightbox(index)}
           >
             <div className={style === 'masonry' ? 'relative' : 'relative w-full h-full'}>
-              <Image
+              <SmartImage
                 src={image.url}
                 alt={image.alt || `Gallery image ${index + 1}`}
                 width={style === 'masonry' ? 400 : undefined}
-                height={style === 'masonry' ? undefined : undefined}
                 fill={style !== 'masonry'}
                 className={`object-cover transition-transform duration-500 group-hover:scale-105 ${style === 'masonry' ? 'w-full h-auto' : ''}`}
                 sizes="(max-width: 640px) 50vw, 33vw"
@@ -69,7 +67,7 @@ export default function ImageGallery({ images, style = 'grid' }: Props) {
             className="relative max-w-4xl max-h-[85vh] mx-16"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <SmartImage
               src={images[lightboxIndex].url}
               alt={images[lightboxIndex].alt || ''}
               width={1200}
