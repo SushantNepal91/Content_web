@@ -8,6 +8,7 @@ import { verifyAccessToken } from '@/lib/auth/jwt';
 import { generateSlug, ensureUniqueSlug, calculateReadingTime } from '@/lib/utils/slug';
 import { createAuditLog } from '@/lib/utils/audit';
 import { ApiResponse } from '@/types';
+import { revalidateArticlePages } from '@/lib/utils/revalidate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -190,6 +191,13 @@ export async function POST(req: NextRequest) {
     }
 
     await createAuditLog(user.userId, 'article.created', 'Article', article._id.toString(), title);
+
+    // Purge affected pages on Vercel's CDN so the new article is visible immediately
+    if (status === 'published') {
+      const categoryDoc = await Category.findById(category).lean() as { slug?: string } | null;
+      const categorySlug = categoryDoc?.slug || 'story';
+      await revalidateArticlePages(article.slug as string, categorySlug, type || 'story');
+    }
 
     return NextResponse.json<ApiResponse>(
       { success: true, data: article, message: 'Article created successfully' },

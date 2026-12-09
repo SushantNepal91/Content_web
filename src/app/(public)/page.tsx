@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: 'Discover Nepali hotels, restaurants, and culinary experiences through editorial reviews and curated stories.',
 };
 
-export const revalidate = 300; // Revalidate every 5 minutes
+export const revalidate = 60; // Revalidate every minute
 
 export default function HomePage() {
   return (

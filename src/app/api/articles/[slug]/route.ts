@@ -9,6 +9,7 @@ import { generateSlug, ensureUniqueSlug, calculateReadingTime } from '@/lib/util
 import { createAuditLog } from '@/lib/utils/audit';
 import { ApiResponse } from '@/types';
 import { parseLatLngFromGoogleMapsLink } from '@/utils/geo';
+import { revalidateArticlePages } from '@/lib/utils/revalidate';
 
 interface RouteParams {
   params: { slug: string };
@@ -222,6 +223,17 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
 
     await createAuditLog(user.userId, 'article.updated', 'Article', articleId, title || article.title);
 
+    // Purge affected pages so changes are visible immediately on Vercel
+    const catSlug = (updated?.category as unknown as { slug?: string })?.slug
+      || (article.category as unknown as { slug?: string })?.slug
+      || 'story';
+    const artType = (updated?.type as string) || (article.type as string) || 'story';
+    await revalidateArticlePages(
+      (updated?.slug as string) || (article.slug as string),
+      catSlug,
+      artType
+    );
+
     return NextResponse.json<ApiResponse>({ success: true, data: updated, message: 'Article updated successfully' });
   } catch (error) {
     console.error('Article PUT error:', error);
@@ -253,7 +265,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     await connectDB();
     const { slug } = params;
 
-    const article = await Article.findOne({ slug });
+    const article = await Article.findOne({ slug }).populate('category', 'slug').lean();
     if (!article) {
       return NextResponse.json<ApiResponse>({ success: false, error: 'Article not found' }, { status: 404 });
     }
@@ -268,6 +280,10 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     }
 
     await createAuditLog(user.userId, 'article.deleted', 'Article', articleId, article.title as string);
+
+    // Purge all pages that referenced this article
+    const catSlug = (article.category as unknown as { slug?: string })?.slug || 'story';
+    await revalidateArticlePages(article.slug as string, catSlug, article.type as string);
 
     return NextResponse.json<ApiResponse>({ success: true, message: 'Article deleted' });
   } catch (error) {
