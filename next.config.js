@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  eslint: {
+    // ESLint runs in a dedicated CI step — don't let it block next build
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    // Type errors are caught locally and in CI lint step, not during build
+    ignoreBuildErrors: false,
+  },
   images: {
     // Allow any remote hostname — covers all user-supplied image URLs
     remotePatterns: [

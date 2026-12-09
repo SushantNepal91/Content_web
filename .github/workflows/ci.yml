@@ -18,12 +18,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build
         run: npm run build --if-present
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          # Provide placeholder env vars so Next.js can compile
+          MONGODB_URI: ${{ secrets.MONGODB_URI || 'mongodb://localhost/placeholder' }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-placeholder-32-char-secret-key' }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'ci-placeholder-32-char-secret-key' }}
+          NEXT_PUBLIC_SITE_URL: 'https://example.com'
+          NEXT_PUBLIC_SITE_NAME: 'Nepalese Food Critic'
 
       - name: Run tests
         run: npm test --if-present
