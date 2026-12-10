@@ -284,12 +284,13 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     await connectDB();
     const { slug } = params;
 
-    const article = await Article.findOne({ slug }).populate('category', 'slug').lean<DeleteArticleDoc>();
-    if (!article) {
+    const articleResult = await Article.findOne({ slug }).populate('category', 'slug').lean();
+    if (!articleResult) {
       return NextResponse.json<ApiResponse>({ success: false, error: 'Article not found' }, { status: 404 });
     }
+    const article = articleResult as unknown as DeleteArticleDoc;
 
-    const articleId = (article._id as unknown as { toString(): string }).toString();
+    const articleId = article._id.toString();
     await Article.findByIdAndDelete(articleId);
 
     const categoryObj = article.category as unknown as { _id?: string; slug?: string } | string;
