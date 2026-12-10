@@ -91,17 +91,14 @@ export default function Header() {
           <div className="flex items-center justify-between h-16 md:h-[72px]">
 
             {/* ── Logo ── */}
-            <Link href="/" className="flex-shrink-0 group mr-4 lg:mr-8" aria-label="Nepalese Palate Journal home">
+            <Link href="/" className="flex-shrink-0 group mr-4 lg:mr-8" aria-label="Nepalese Food Critic home">
               <div className="flex items-center gap-3">
                 <span className="hidden sm:grid h-9 w-9 place-items-center border border-gold/70 rounded-full font-display text-sm text-gold transition-colors group-hover:border-gold-dark group-hover:text-gold-dark">
-                  NPJ
+                  NFC
                 </span>
                 <div className="flex flex-col leading-none">
                   <span className="font-display text-[17px] sm:text-[20px] md:text-[22px] font-medium tracking-[0.08em] text-charcoal group-hover:text-gold-dark transition-colors whitespace-nowrap">
-                    Nepalese Palate
-                  </span>
-                  <span className="mt-1 font-sans text-[8px] sm:text-[9px] font-semibold tracking-[0.46em] uppercase text-gold">
-                    Journal
+                    Nepalese Food Critic
                   </span>
                 </div>
               </div>
@@ -223,10 +220,7 @@ export default function Header() {
             <div className="flex items-center justify-between px-6 py-5 border-b border-stone-warm">
               <div className="flex flex-col leading-none">
                 <span className="font-display text-lg font-light tracking-widest uppercase text-charcoal">
-                  The Palate
-                </span>
-                <span className="font-display text-[10px] font-light tracking-[0.4em] uppercase text-gold">
-                  Journal
+                  Nepalese Food Critic
                 </span>
               </div>
               <button

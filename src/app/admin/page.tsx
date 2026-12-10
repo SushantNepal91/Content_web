@@ -114,7 +114,7 @@ export default function AdminDashboard() {
               Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {user?.name?.split(' ')[0]}
             </h1>
             <p className="text-sm font-sans text-stone-dark mt-0.5">
-              Here&apos;s what&apos;s happening on The Palate Journal.
+              Here&apos;s what&apos;s happening on Nepalese Food Critic.
             </p>
           </div>
 

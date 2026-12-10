@@ -18,6 +18,15 @@ interface RouteParams {
 
 type MongoDoc = { _id: { toString(): string }; [key: string]: unknown };
 
+type DeleteArticleDoc = {
+  _id: { toString(): string };
+  title: string;
+  slug: string;
+  type: string;
+  category: { _id?: string; slug?: string } | string;
+  tags?: Array<{ toString(): string } | string>;
+};
+
 export async function GET(req: NextRequest, { params }: RouteParams) {
   try {
     await connectDB();
@@ -275,7 +284,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     await connectDB();
     const { slug } = params;
 
-    const article = await Article.findOne({ slug }).populate('category', 'slug').lean();
+    const article = await Article.findOne({ slug }).populate('category', 'slug').lean<DeleteArticleDoc>();
     if (!article) {
       return NextResponse.json<ApiResponse>({ success: false, error: 'Article not found' }, { status: 404 });
     }

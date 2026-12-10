@@ -575,7 +575,7 @@ export default function ArticleEditor({ initialData }: Props) {
                     {seoTitle || title || 'Article Title'}
                   </p>
                   <p className="text-xs font-sans text-green-700">
-                    palatejournal.com › {categoryId ? categories.find(c => c._id === categoryId)?.slug : 'category'} › {title ? title.toLowerCase().replace(/\s+/g, '-').slice(0, 30) : 'article-slug'}
+                    nepalesefoodcritic.com › {categoryId ? categories.find(c => c._id === categoryId)?.slug : 'category'} › {title ? title.toLowerCase().replace(/\s+/g, '-').slice(0, 30) : 'article-slug'}
                   </p>
                   <p className="text-sm font-sans text-charcoal-light line-clamp-2">
                     {metaDescription || excerpt || 'Meta description will appear here...'}

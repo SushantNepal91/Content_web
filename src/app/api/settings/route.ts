@@ -12,7 +12,7 @@ export async function GET(_req: NextRequest) {
     let settings = await SiteSettings.findOne().lean();
     if (!settings) {
       settings = await SiteSettings.create({
-        siteName: process.env.NEXT_PUBLIC_SITE_NAME || 'The Palate Journal',
+        siteName: process.env.NEXT_PUBLIC_SITE_NAME || 'Nepalese Food Critic',
         tagline: 'Stories worth checking in for.',
         description: 'A premium editorial platform for hotel and restaurant reviews.',
       });

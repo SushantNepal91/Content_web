@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About — Nepalese Palate Journal',
-  description: 'About Nepalese Palate Journal — premium editorial platform for hotel and restaurant reviews.',
+  title: 'About — Nepalese Food Critic',
+  description: 'About Nepalese Food Critic — editorial platform for hotel and restaurant reviews.',
 };
 
 export default function AboutPage() {
@@ -12,7 +12,7 @@ export default function AboutPage() {
         <div className="max-w-article mx-auto px-6 md:px-8 text-center">
           <p className="text-2xs font-sans font-semibold uppercase tracking-widest text-gold mb-4">About</p>
           <h1 className="font-serif text-4xl md:text-5xl font-semibold text-charcoal mb-6">
-            Nepalese Palate Journal
+            Nepalese Food Critic
           </h1>
           <p className="font-display text-2xl font-light italic text-charcoal-light leading-relaxed">
             Where exceptional stays and extraordinary meals become stories worth telling.
@@ -22,7 +22,7 @@ export default function AboutPage() {
 
       <div className="max-w-reading mx-auto px-6 md:px-8 py-16 md:py-24 prose-editorial">
         <p>
-          Nepalese Palate Journal is a premium editorial platform dedicated to the art of hospitality. We believe that every exceptional hotel, outstanding restaurant, and memorable dining experience deserves to be documented with care and shared with the world.
+          Nepalese Food Critic is a premium editorial platform dedicated to the art of hospitality. We believe that every exceptional hotel, outstanding restaurant, and memorable dining experience deserves to be documented with care and shared with the world.
         </p>
 
         <p>

@@ -45,10 +45,7 @@ export default function LoginPage() {
         <div>
           <div className="flex flex-col leading-none">
             <span className="font-display text-3xl font-light tracking-widest uppercase text-ivory">
-              The Palate
-            </span>
-            <span className="font-display text-sm font-light tracking-[0.4em] uppercase text-gold">
-              Journal
+              Nepalese Food Critic
             </span>
           </div>
         </div>
@@ -63,7 +60,7 @@ export default function LoginPage() {
         </div>
 
         <div className="text-xs font-sans text-ivory/20">
-          © {new Date().getFullYear()} The Palate Journal
+          © {new Date().getFullYear()} Nepalese Food Critic
         </div>
       </div>
 
@@ -73,10 +70,7 @@ export default function LoginPage() {
           {/* Mobile logo */}
           <div className="flex flex-col leading-none mb-12 lg:hidden">
             <span className="font-display text-2xl font-light tracking-widest uppercase text-ivory">
-              The Palate
-            </span>
-            <span className="font-display text-xs font-light tracking-[0.4em] uppercase text-gold">
-              Journal
+              Nepalese Food Critic
             </span>
           </div>
 

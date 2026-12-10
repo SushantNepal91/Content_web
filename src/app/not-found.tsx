@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="min-h-screen bg-ivory flex flex-col items-center justify-center px-6 text-center">
       <div className="flex flex-col leading-none mb-8">
         <span className="font-display text-2xl font-light tracking-widest uppercase text-charcoal">
-          Rang & Rasa
+          Nepalese Food Critic
         </span>
         <span className="font-display text-xs font-light tracking-[0.4em] uppercase text-gold">
           Journal

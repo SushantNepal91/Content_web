@@ -3,12 +3,10 @@ import { Instagram, Twitter, Facebook } from 'lucide-react';
 import FooterNewsletter from './FooterNewsletter';
 
 const footerNav = [
-  { label: 'Hotels',       href: '/category/hotels' },
-  { label: 'Restaurants',  href: '/category/restaurants' },
-  { label: 'Cafés',        href: '/category/cafes' },
-  { label: 'Food & Drink', href: '/category/food-drink' },
-  { label: 'Stories',      href: '/category/stories' },
-  { label: 'Destinations', href: '/category/destinations' },
+  { label: 'Hotels',       href: '/hotels' },
+  { label: 'Restaurants',  href: '/restaurants' },
+  { label: 'Cafés',        href: '/cafes' },
+  { label: 'Food & Drink', href: '/food-and-drinks' },
   { label: 'About',        href: '/about' },
 ];
 
@@ -28,10 +26,7 @@ export default function Footer() {
           <div className="col-span-1">
             <div className="flex flex-col leading-none mb-4">
               <span className="font-display text-2xl font-light tracking-widest uppercase text-ivory">
-                The Palate
-              </span>
-              <span className="font-display text-xs font-light tracking-[0.4em] uppercase text-gold">
-                Journal
+                Nepalese Food Critic
               </span>
             </div>
             <p className="text-sm font-sans text-ivory/50 leading-relaxed max-w-xs mt-4">
@@ -85,7 +80,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-ivory/10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs font-sans text-ivory/30">
-            © {new Date().getFullYear()} The Palate Journal. All rights reserved.
+            © {new Date().getFullYear()} Nepalese Food Critic. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             {footerLegal.map((item) => (
